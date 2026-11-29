@@ -36,7 +36,7 @@ export default function FanListForm({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!slug || !email.includes("@") || !optIn) return;
-    const ageMsg = validateAge(age, guardian, email);
+    const ageMsg = validateAge(age, guardian, email, { sendUnder13: true });
     if (ageMsg) { setMsg(ageMsg); setStatus("error"); return; }
     setStatus("loading"); setMsg("");
     try {

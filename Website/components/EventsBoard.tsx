@@ -76,7 +76,7 @@ function EventCard({ slug, artistName, brandColor, e, payEnabled, mounted }: { s
   async function register(ev: React.FormEvent) {
     ev.preventDefault();
     if (!email.includes("@")) return;
-    const ageMsg = validateAge(age, guardian, email);
+    const ageMsg = validateAge(age, guardian, email, { sendUnder13: !paid });
     if (ageMsg) { setMsg(ageMsg); setStatus("error"); return; }
     setStatus("loading");
     try {

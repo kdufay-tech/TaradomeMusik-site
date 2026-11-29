@@ -100,3 +100,16 @@ test("the parent-needed message matches TEOS and never says a parent was emailed
   const t = teos("apps/web/app/lib/ageCopy.ts");
   if (t) assert.ok(t.includes(GUARDIAN_NEEDED_MESSAGE), "TEOS ageCopy.ts carries the same words");
 });
+
+test("V622 I6: the four forms TEOS checks send an Under 13 answer to TEOS (it refuses it and checks an address on file); paid checkouts still refuse here", () => {
+  assert.equal(validateAge("under_13", "", "a@x.co"), AGE_MESSAGES.under13, "default: refused in the browser");
+  assert.equal(validateAge("under_13", "", "a@x.co", { sendUnder13: true }), null, "sent, so TEOS can check an address on file");
+  assert.equal(validateAge("", "", "a@x.co", { sendUnder13: true }), AGE_MESSAGES.refresh);
+  for (const f of ["components/FanListForm.tsx", "components/JoinCommunity.tsx", "components/GiveawaysBoard.tsx"]) {
+    assert.match(read(f), /validateAge\([^)]*\{ sendUnder13: true \}\)/, f + " sends it");
+  }
+  assert.match(read("components/EventsBoard.tsx"), /validateAge\([^)]*\{ sendUnder13: !paid \}\)/, "free events send it; paid checkout does not");
+  for (const f of ["components/MerchStore.tsx", "components/UnlockContent.tsx", "components/UpgradeButton.tsx", "components/CommunityChat.tsx"]) {
+    assert.doesNotMatch(read(f), /sendUnder13/, f + " keeps refusing in the browser");
+  }
+});

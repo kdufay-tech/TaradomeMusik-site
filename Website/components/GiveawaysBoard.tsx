@@ -61,7 +61,7 @@ function GiveawayCard({ slug, artistName, brandColor, g }: { slug: string; artis
   async function enter(e: React.FormEvent) {
     e.preventDefault();
     if (!email.includes("@")) return;
-    const ageMsg = validateAge(age, guardian, email);
+    const ageMsg = validateAge(age, guardian, email, { sendUnder13: true });
     if (ageMsg) { setMsg(ageMsg); setStatus("error"); return; }
     setStatus("loading");
     try {

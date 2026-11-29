@@ -34,10 +34,16 @@ export const GUARDIAN_NEEDED_MESSAGE = "Thanks. Before we send you anything, we'
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const norm = (v: string | null | undefined) => String(v || "").trim().toLowerCase();
 
-/** null when the answer can be sent; otherwise the message to show (under 13 is shown and nothing is sent). */
-export function validateAge(answer: AgeBand | "" | null | undefined, guardianEmail: string | null | undefined, fanEmail: string | null | undefined): string | null {
+/**
+ * null when the answer can be sent; otherwise the message to show. Under 13 is refused here and nothing is sent, unless
+ * the form passes `sendUnder13` (V622, TEOS final review I6): the news sign-up, Join community, giveaways and free
+ * events send it, TEOS refuses it with the same message, stores nothing about who answered, and checks from that
+ * address whether it belongs to a fan already on file. Paid checkouts and the chat's join keep refusing here.
+ */
+export function validateAge(answer: AgeBand | "" | null | undefined, guardianEmail: string | null | undefined, fanEmail: string | null | undefined,
+  opts: { sendUnder13?: boolean } = {}): string | null {
   if (!answer) return AGE_MESSAGES.refresh;
-  if (answer === "under_13") return AGE_MESSAGES.under13;
+  if (answer === "under_13") return opts.sendUnder13 ? null : AGE_MESSAGES.under13;
   if (answer !== "18_plus" && answer !== "13_17") return AGE_MESSAGES.refresh;
   if (answer === "13_17") {
     const g = norm(guardianEmail);
