@@ -1,3 +1,10 @@
+import Link from "next/link";
+import { ARTISTS } from "@/lib/data";
+import FanListForm from "@/components/FanListForm";
+
+/* The nav's JOIN page. Until 2026-11-29 this was a static mock-up: no button did anything. Bronze (free) now
+ * goes to the same sign-up form as the home page (age question + news opt-in, posting to TEOS); the paid tiers
+ * are not on sale yet, so they show as unavailable instead of looking like buttons. */
 export default function JoinPage() {
   const tiers = [
     { name: "Bronze", price: "Free", color: "#CD7F32", features: ["Newsletter access", "New release alerts", "Fan community"] },
@@ -25,15 +32,22 @@ export default function JoinPage() {
                   </li>
                 ))}
               </ul>
-              <button className="w-full py-3 rounded-lg text-sm font-semibold font-body transition-colors" style={{
-                background: t.name === "Gold" ? t.color : "transparent",
-                color: t.name === "Gold" ? "#07070a" : "#fff",
-                border: t.name === "Gold" ? "none" : "1px solid rgba(255,255,255,0.1)",
-              }}>
-                {t.price === "Free" ? "Join Free" : "Coming Soon"}
-              </button>
+              {t.price === "Free" ? (
+                <Link href="#join-free" className="block w-full py-3 rounded-lg text-sm font-semibold font-body text-center text-white no-underline transition-colors border border-white/10 hover:bg-white/[0.06]">
+                  Join Free
+                </Link>
+              ) : (
+                <button type="button" disabled aria-disabled="true" className="w-full py-3 rounded-lg text-sm font-semibold font-body text-white/40 border border-white/10 cursor-not-allowed">
+                  Coming Soon
+                </button>
+              )}
             </div>
           ))}
+        </div>
+        <div id="join-free" className="max-w-2xl mx-auto mt-16 pt-12 border-t border-white/[0.06] scroll-mt-28">
+          <h2 className="font-display text-2xl font-bold text-white mb-3">Join Free</h2>
+          <p className="font-body text-sm text-white/40 mb-6">Newsletter, new release alerts and the fan community, by email. Pick an artist.</p>
+          <FanListForm artists={ARTISTS.map((a) => ({ slug: a.slug, name: a.name }))} form="fan-list" button="Join Free" />
         </div>
       </div>
     </section>
