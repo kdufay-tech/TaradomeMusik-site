@@ -217,7 +217,7 @@ function InstitutionSection() {
           <span className="section-label text-sand-200">The Institution</span>
           <h2 className="section-heading mt-2">Not just a label. A legacy.</h2>
           <p className="font-body text-base text-white/45 max-w-xl leading-relaxed mt-4">
-            TáradomeMusik was founded on a conviction: African artists deserve
+            TáraDomeMusik was founded on a conviction: African artists deserve
             more than a platform — they deserve a partner who fights for ownership,
             invests in development, and builds toward generational wealth.
           </p>

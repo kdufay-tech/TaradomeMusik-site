@@ -13,7 +13,7 @@ export default function ArtistsPage() {
           Our Artists.
         </h1>
         <p className="font-body text-white/40 text-base max-w-lg mb-12 leading-relaxed">
-          Every artist on TáradomeMusik retains their masters. We invest in development,
+          Every artist on TáraDomeMusik retains their masters. We invest in development,
           data-informed strategy, and long-term career architecture.
         </p>
 

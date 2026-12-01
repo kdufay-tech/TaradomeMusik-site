@@ -5,7 +5,7 @@ export default function StudioPage() {
         <span className="section-label text-ember-400">Submit</span>
         <h1 className="section-heading mt-2 mb-4" style={{ fontSize: "clamp(32px, 4vw, 48px)" }}>Artist Intake</h1>
         <p className="font-body text-white/40 text-sm mb-10 leading-relaxed">
-          TáradomeMusik is selectively expanding our roster. If your sound aligns with our vision — African artistry with global reach — we want to hear from you.
+          TáraDomeMusik is selectively expanding our roster. If your sound aligns with our vision — African artistry with global reach — we want to hear from you.
         </p>
         <form action="/api/artist-intake" method="POST" className="space-y-5">
           {[

@@ -132,21 +132,21 @@ export type Release = (typeof RELEASES)[number];
 /* ─── Ecosystem links ─── */
 export const ECOSYSTEM = [
   {
-    name: "TáradomeMusik",
+    name: "TáraDomeMusik",
     url: "/",
     active: true,
     color: "#ff6a3d",
     logo: "/images/logo-taradomemusik.png",
   },
   {
-    name: "TaradomeFilms",
+    name: "TáraDomeFilms",
     url: "/films",
     active: true,
     color: "#7c3aed",
     logo: "/images/logo-taradomefilms.png",
   },
   {
-    name: "TaraTech",
+    name: "TáraTech",
     url: "https://taratechent.com",
     active: true,
     color: "#2fe6b8",
@@ -156,7 +156,7 @@ export const ECOSYSTEM = [
 
 /* ─── Site metadata ─── */
 export const SITE = {
-  name: "TáradomeMusik",
+  name: "TáraDomeMusik",
   tagline: "African Artistry. Global Legacy.",
   description:
     "Building lasting, profitable careers for our artists through transparent, data-informed, and creatively empowering partnership.",

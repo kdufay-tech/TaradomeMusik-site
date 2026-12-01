@@ -3,22 +3,22 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
-  title: "TáradomeMusik — African Artistry. Global Legacy.",
+  title: "TáraDomeMusik — African Artistry. Global Legacy.",
   description:
     "Building lasting, profitable careers for our artists through transparent, data-informed, and creatively empowering partnership. An African-owned music institution.",
   metadataBase: new URL("https://taradomemusik.com"),
   openGraph: {
-    title: "TáradomeMusik — African Artistry. Global Legacy.",
+    title: "TáraDomeMusik — African Artistry. Global Legacy.",
     description:
       "An African-owned music institution building legacy, one release at a time.",
     url: "https://taradomemusik.com",
-    siteName: "TáradomeMusik",
+    siteName: "TáraDomeMusik",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TáradomeMusik",
+    title: "TáraDomeMusik",
     description: "African Artistry. Global Legacy.",
   },
   icons: {

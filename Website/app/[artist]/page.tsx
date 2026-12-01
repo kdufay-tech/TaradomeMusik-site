@@ -64,11 +64,11 @@ export async function generateMetadata({
   params: { artist: string };
 }): Promise<Metadata> {
   const a = await fetchArtist(params.artist);
-  if (!a) return { title: "Artist — TáradomeMusik" };
+  if (!a) return { title: "Artist — TáraDomeMusik" };
 
   const url = `${SITE}/${a.slug}`;
-  const title = `${a.name} — TáradomeMusik`;
-  const description = a.shortBio || a.tagline || `${a.name} on TáradomeMusik.`;
+  const title = `${a.name} — TáraDomeMusik`;
+  const description = a.shortBio || a.tagline || `${a.name} on TáraDomeMusik.`;
   const image = a.heroImage || a.profileImage || undefined;
 
   return {
@@ -80,7 +80,7 @@ export async function generateMetadata({
       url,
       title,
       description,
-      siteName: "TáradomeMusik",
+      siteName: "TáraDomeMusik",
       images: image ? [{ url: image }] : undefined,
     },
     twitter: {
