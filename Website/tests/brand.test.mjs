@@ -12,8 +12,9 @@ const files = (d) => readdirSync(join(ROOT, d)).flatMap((n) => {
   return statSync(join(ROOT, p)).isDirectory() ? files(p) : /\.(tsx?|html)$/.test(n) ? [p] : [];
 });
 const scanned = [...files("app"), ...files("components"), ...files("lib"), "public/films/index.html"];
-// Wrong forms seen on the site: lowercase d, no accent, "Taradome" alone before Musik/Films/Tech.
-const WRONG = /T[aá]radome(?=Musik|Films|<)|Taradome ?Musik|TaradomeFilms|\bTaraTech\b|\bTaradome\b/;
+// Wrong forms seen on the site: lowercase d, no accent, "Taradome" alone before Musik/Films/Tech, and the logo
+// wordmark ("Táradome" on its own line, then a styled MUSIK).
+const WRONG = /T[aá]radome(?=Musik|Films|<|\s*$)|Taradome ?Musik|TaradomeFilms|\bTaraTech\b|\bTaradome\b/;
 
 test("no file on the fan site spells a Tára name the wrong way", () => {
   const bad = scanned.flatMap((p) => readFileSync(join(ROOT, p), "utf8").split("\n")

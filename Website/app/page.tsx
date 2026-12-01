@@ -408,7 +408,7 @@ function Footer() {
         <div>
           <div className="mb-4">
             <span className="font-display text-[22px] font-bold text-white">
-              Táradome
+              TáraDome
             </span>
             <span className="text-[10px] font-bold text-ember-400 tracking-[0.2em] uppercase ml-1.5">
               MUSIK

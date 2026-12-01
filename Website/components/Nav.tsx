@@ -32,7 +32,7 @@ export default function Nav() {
       {/* Logo */}
       <Link href="/" className="flex items-center gap-1.5 no-underline">
         <span className="font-display text-xl font-bold text-white tracking-tight">
-          Táradome
+          TáraDome
         </span>
         <span className="text-[10px] font-bold text-ember-400 tracking-[0.18em] uppercase mt-0.5">
           MUSIK
