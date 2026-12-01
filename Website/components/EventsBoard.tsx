@@ -5,7 +5,7 @@ import type { PublicEvent } from "../lib/teos";
 import MarketingOptIn from "./MarketingOptIn";
 import { requestNewsOptIn } from "../lib/optin";
 import AgeQuestion from "./AgeQuestion";
-import { validateAge, ageFields, guardianNeeded, GUARDIAN_NEEDED_MESSAGE, type AgeBand } from "../lib/age";
+import { validateAge, ageFields, guardianNeeded, GUARDIAN_NEEDED_MESSAGE, ageAskedFor, type AgeBand } from "../lib/age";
 import { eventTimeText } from "../lib/eventTime";
 
 const TEOS_API =
@@ -71,12 +71,14 @@ function EventCard({ slug, artistName, brandColor, e, payEnabled, mounted }: { s
   const [guardian, setGuardian] = useState("");
   const [parentAsked, setParentAsked] = useState(false);
   const paid = e.price > 0;
+  // Review minor #8: a paid ticket asks the age only with the news opt-in; a free registration always asks.
+  const askAge = ageAskedFor({ paid, optIn });
   const soldOut = e.spotsLeft === 0;
 
   async function register(ev: React.FormEvent) {
     ev.preventDefault();
     if (!email.includes("@")) return;
-    const ageMsg = validateAge(age, guardian, email, { sendUnder13: !paid });
+    const ageMsg = askAge ? validateAge(age, guardian, email, { sendUnder13: !paid }) : null;
     if (ageMsg) { setMsg(ageMsg); setStatus("error"); return; }
     setStatus("loading");
     try {
@@ -145,7 +147,9 @@ function EventCard({ slug, artistName, brandColor, e, payEnabled, mounted }: { s
               {!paid ? <input value={name} onChange={(ev) => setName(ev.target.value)} placeholder="Name (optional)" aria-label="Your name" className="w-full bg-ink-950 border border-white/10 rounded-lg px-3 py-2 text-white font-body text-[13px] placeholder:text-white/30 focus:outline-none focus:border-white/25" /> : null}
               <input value={email} onChange={(ev) => setEmail(ev.target.value)} type="email" required placeholder="you@email.com" aria-label="Your email" className="w-full bg-ink-950 border border-white/10 rounded-lg px-3 py-2 text-white font-body text-[13px] placeholder:text-white/30 focus:outline-none focus:border-white/25" />
               <MarketingOptIn artist={artistName} checked={optIn} onChange={setOptIn} compact />
-              <AgeQuestion id={"event-age-" + e.id} value={age} onChange={setAge} guardianEmail={guardian} onGuardianEmail={setGuardian} compact />
+              {askAge ? (
+                <AgeQuestion id={"event-age-" + e.id} value={age} onChange={setAge} guardianEmail={guardian} onGuardianEmail={setGuardian} compact />
+              ) : null}
               <button type="submit" disabled={status === "loading"} className="w-full rounded-lg py-2.5 font-body text-[13px] font-semibold text-ink-950 disabled:opacity-60" style={{ background: brandColor }}>
                 {status === "loading" ? (paid ? "Redirecting…" : "Registering…") : (paid ? "Continue to payment" : "Confirm")}
               </button>

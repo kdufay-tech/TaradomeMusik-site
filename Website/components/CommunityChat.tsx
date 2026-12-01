@@ -70,7 +70,9 @@ export default function CommunityChat({ slug, artistName, brandColor }: { slug: 
   useEffect(() => {
     try {
       const n = localStorage.getItem("tm_name") || ""; const e = localStorage.getItem("tm_email") || "";
-      const a = (localStorage.getItem("tm_age") || "") as AgeBand | ""; const g = localStorage.getItem("tm_guardian") || "";
+      const a = (localStorage.getItem("tm_age") || "") as AgeBand | ""; const g = sessionStorage.getItem("tm_guardian") || "";
+      // Review minor #10: the parent's email lives for this tab only; clear the copy older builds kept on the device.
+      localStorage.removeItem("tm_guardian");
       setName(n); setEmail(e); setAge(a); setGuardian(g);
       // Someone who joined before the age question is asked it now (validateAge is null only for a usable answer).
       if (e.includes("@") && validateAge(a, g, e) === null) setJoined(true);
@@ -138,7 +140,7 @@ export default function CommunityChat({ slug, artistName, brandColor }: { slug: 
     setNotice("");
     try {
       localStorage.setItem("tm_name", name); localStorage.setItem("tm_email", email);
-      localStorage.setItem("tm_age", age); localStorage.setItem("tm_guardian", guardian.trim());
+      localStorage.setItem("tm_age", age); sessionStorage.setItem("tm_guardian", guardian.trim());
     } catch { /* ignore */ }
     setJoined(true);
     if (optIn) void requestNewsOptIn({ slug, email, name, form: "chat", age: ageFields(age, guardian) });
@@ -179,7 +181,7 @@ export default function CommunityChat({ slug, artistName, brandColor }: { slug: 
       if (data?.status === "guardian_pending") { setText(body); setPending(att); setNotice(GUARDIAN_NEEDED_MESSAGE); return; }
       if (data?.status === "under_13") {
         setText(""); setPending(null); setJoined(false); setNotice(data?.message || "");
-        try { localStorage.removeItem("tm_age"); localStorage.removeItem("tm_guardian"); } catch { /* ignore */ }
+        try { localStorage.removeItem("tm_age"); sessionStorage.removeItem("tm_guardian"); localStorage.removeItem("tm_guardian"); } catch { /* ignore */ }
         return;
       }
       setNotice("");

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateAge, ageFields, guardianNeeded, AGE_MESSAGES, AGE_OPTIONS } from "../lib/age.ts";
+import { validateAge, ageFields, guardianNeeded, AGE_MESSAGES, AGE_OPTIONS, ageAskedFor } from "../lib/age.ts";
 import { optInBody } from "../lib/optin.ts";
 import { confirmCopy, PRIVACY_NOTICE_VERSION, CHILDREN_HEADING, CHILDREN_BODY } from "../lib/privacyCopy.ts";
 
@@ -112,4 +112,28 @@ test("V622 I6: the four forms TEOS checks send an Under 13 answer to TEOS (it re
   for (const f of ["components/MerchStore.tsx", "components/UnlockContent.tsx", "components/UpgradeButton.tsx", "components/CommunityChat.tsx"]) {
     assert.doesNotMatch(read(f), /sendUnder13/, f + " keeps refusing in the browser");
   }
+});
+
+// Review minor #8 (2026-12-01): a paid ticket is bought through Stripe, which keeps no fan record, so the age question
+// is asked only when the buyer also ticks the news opt-in (the same rule as the merch store). A free registration
+// always asks.
+test("#8 ageAskedFor: free always; paid only with the opt-in", () => {
+  assert.equal(ageAskedFor({ paid: false, optIn: false }), true);
+  assert.equal(ageAskedFor({ paid: false, optIn: true }), true);
+  assert.equal(ageAskedFor({ paid: true, optIn: true }), true);
+  assert.equal(ageAskedFor({ paid: true, optIn: false }), false);
+});
+test("#8 EventsBoard shows and checks the age question through ageAskedFor", () => {
+  const s = read("components/EventsBoard.tsx");
+  assert.match(s, /ageAskedFor\(\{ paid, optIn \}\)/);
+  assert.match(s, /askAge \? validateAge\(/);
+  assert.match(s, /\{askAge \? \(\s*<AgeQuestion/);
+});
+// Review minor #10 (2026-12-01): a parent's email is the parent's data; it lives for the tab, not on the device.
+test("#10 CommunityChat keeps the parent's email in sessionStorage only and clears the old device copy", () => {
+  const s = read("components/CommunityChat.tsx");
+  assert.doesNotMatch(s, /localStorage\.(?:setItem|getItem)\("tm_guardian"/);
+  assert.match(s, /sessionStorage\.setItem\("tm_guardian"/);
+  assert.match(s, /sessionStorage\.getItem\("tm_guardian"\)/);
+  assert.match(s, /localStorage\.removeItem\("tm_guardian"\)/);
 });

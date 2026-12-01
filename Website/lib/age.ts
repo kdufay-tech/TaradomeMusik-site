@@ -63,3 +63,9 @@ export function ageFields(answer: AgeBand | "" | null | undefined, guardianEmail
 export function guardianNeeded(j: unknown): boolean {
   return !!j && typeof j === "object" && (j as any).guardian_needed === true;
 }
+
+// Review minor #8 (2026-12-01): whether a form asks the age question. A paid checkout goes to Stripe, which keeps no
+// fan record, so it asks only when the buyer also opts in to news (merch already works this way). Free forms always ask.
+export function ageAskedFor(o: { paid: boolean; optIn: boolean }): boolean {
+  return !o.paid || o.optIn;
+}
