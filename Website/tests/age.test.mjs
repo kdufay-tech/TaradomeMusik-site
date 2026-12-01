@@ -137,3 +137,17 @@ test("#10 CommunityChat keeps the parent's email in sessionStorage only and clea
   assert.match(s, /sessionStorage\.getItem\("tm_guardian"\)/);
   assert.match(s, /localStorage\.removeItem\("tm_guardian"\)/);
 });
+
+// Review minor #7 (2026-12-01, copy approved by Kiszo 21:30 ET): the privacy page names the controller, its date and
+// its privacy address consistently with the notice version it shows.
+test("#7 privacy page: controller, effective date and privacy address", () => {
+  const s = read("app/privacy/page.tsx");
+  assert.match(s, /Effective Date:<\/strong> 27 November 2026/);
+  assert.match(s, /TáraDomeMusik Limited \(RC 1903598\), #5\/7 Ademola Street, Ikoyi, Lagos, Nigeria/);
+  assert.match(s, /and is responsible for your personal data/);
+  assert.match(s, /© 2026 TáraDomeMusik Limited\. All rights reserved\./);
+  assert.doesNotMatch(s, /info@taradomemusik\.com/);
+  assert.doesNotMatch(s, /TáraDome Entertainment Group/);
+  assert.doesNotMatch(s, /January 1, 2026/);
+  assert.match(s, /PRIVACY_EMAIL/);
+});
