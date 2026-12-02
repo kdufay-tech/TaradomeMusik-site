@@ -102,3 +102,16 @@ test("the form uploads demos to TEOS, requires a song and keeps Submit off until
   assert.match(s, /XMLHttpRequest/);
   assert.match(s, /loadedmetadata/);
 });
+
+// Batch upload (Kiszo 2026-12-02 "give the ability to batch upload up to 3 songs"): pick or drop several files at
+// once; reservations stay one at a time (so they share one batch) but the uploads themselves run together.
+test("several songs can be picked or dropped at once, and they upload together", () => {
+  const s = src("components/IntakeForm.tsx");
+  assert.match(s, /type="file" multiple/);
+  assert.match(s, /up to 3 at once/);
+  assert.match(s, /onDrop=/);
+  assert.match(s, /onDragOver=/);
+  // the reservation is queued; the PUT is not awaited inside the queue
+  assert.match(s, /queue\.current = queue\.current\.then\(\(\) => reserve\(/);
+  assert.doesNotMatch(s, /queue\.current\.then\(\(\) => uploadOne\(/);
+});
