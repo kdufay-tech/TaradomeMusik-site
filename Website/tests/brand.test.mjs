@@ -11,7 +11,7 @@ const files = (d) => readdirSync(join(ROOT, d)).flatMap((n) => {
   const p = join(d, n);
   return statSync(join(ROOT, p)).isDirectory() ? files(p) : /\.(tsx?|html)$/.test(n) ? [p] : [];
 });
-const scanned = [...files("app"), ...files("components"), ...files("lib"), "public/films/index.html"];
+const scanned = [...files("app"), ...files("components"), ...files("lib")];  // public/films/index.html removed 2026-12-02 (/films -> taradomefilms.com)
 // Wrong forms seen on the site: lowercase d, no accent, "Taradome" alone before Musik/Films/Tech, and the logo
 // wordmark ("Táradome" on its own line, then a styled MUSIK).
 const WRONG = /T[aá]radome(?=Musik|Films|<|\s*$)|Taradome ?Musik|TaradomeFilms|\bTaraTech\b|\bTaradome\b/;

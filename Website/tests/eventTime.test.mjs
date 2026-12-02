@@ -60,3 +60,19 @@ test("no other client component renders runtime-zone or locale text during rende
     }
   }
 });
+
+// Site completion B5 (2026-12-02): past events are hidden on the page too (TEOS already stops listing them; a static
+// page built before an event ended must not keep selling it). Same rule as TEOS isUpcoming: the end is ends_at, or
+// starts_at when no end is set; an undated event stays.
+import { isUpcoming } from "../lib/eventTime.ts";
+const NOW = Date.parse("2026-12-02T12:00:00Z");
+const H = 3_600_000;
+const iso = (ms) => new Date(ms).toISOString();
+test("isUpcoming: started yesterday with no end time is over", () => assert.equal(isUpcoming({ startsAt: iso(NOW - 24 * H) }, NOW), false));
+test("isUpcoming: tomorrow is upcoming", () => assert.equal(isUpcoming({ startsAt: iso(NOW + 24 * H) }, NOW), true));
+test("isUpcoming: running now is upcoming", () => assert.equal(isUpcoming({ startsAt: iso(NOW - H), endsAt: iso(NOW + H) }, NOW), true));
+test("isUpcoming: undated stays", () => assert.equal(isUpcoming({ startsAt: "" }, NOW), true));
+test("EventsBoard filters with isUpcoming after mount", () => {
+  const s = readFileSync(new URL("../components/EventsBoard.tsx", import.meta.url), "utf8");
+  assert.match(s, /isUpcoming\(/);
+});

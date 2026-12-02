@@ -9,6 +9,11 @@ const TEOS_API =
   process.env.NEXT_PUBLIC_TEOS_API ||
   "https://api-production-f6b6.up.railway.app/v1";
 
+/* Site completion (2026-12-02): every public read names this site, so TEOS answers only for
+ * TáraDomeMusik's org (contact_sites key). */
+export const SITE_KEY = "taradomemusik.com";
+const SITE_Q = "?site=" + encodeURIComponent(SITE_KEY);
+
 /* Route names that must never be treated as an artist slug. */
 export const RESERVED_SLUGS = new Set([
   "about",
@@ -24,6 +29,7 @@ export const RESERVED_SLUGS = new Set([
   "terms",
   "films",
   "api",
+  "artist-login", // site completion: the artist sign-in doorway
 ]);
 
 /* ─── Raw shapes returned by the TEOS public API ─── */
@@ -102,6 +108,7 @@ export type PublicEvent = {
   description: string;
   eventType: string;
   startsAt: string;
+  endsAt: string;
   location: string;
   isVirtual: boolean;
   minTier: string;
@@ -265,7 +272,7 @@ function mapArtist(raw: TeosArtistRaw): PublicArtist {
 /* Upcoming events/workshops for an artist. */
 async function fetchEvents(slug: string): Promise<PublicEvent[]> {
   try {
-    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/events`);
+    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/events${SITE_Q}`);
     if (!res.ok) return [];
     const data = await res.json();
     const rows: any[] = data?.rows || [];
@@ -278,6 +285,7 @@ async function fetchEvents(slug: string): Promise<PublicEvent[]> {
         description: String(r.description || ""),
         eventType: String(r.event_type || "event"),
         startsAt: r.starts_at || "",
+        endsAt: r.ends_at || "",
         location: String(r.location || ""),
         isVirtual: r.is_virtual !== false,
         minTier: String(r.min_tier || "free"),
@@ -295,7 +303,7 @@ async function fetchEvents(slug: string): Promise<PublicEvent[]> {
 /* Open giveaways for an artist. */
 async function fetchGiveaways(slug: string): Promise<PublicGiveaway[]> {
   try {
-    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/giveaways`);
+    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/giveaways${SITE_Q}`);
     if (!res.ok) return [];
     const data = await res.json();
     const rows: any[] = data?.rows || [];
@@ -315,7 +323,7 @@ async function fetchGiveaways(slug: string): Promise<PublicGiveaway[]> {
 /* Published merch for an artist (physical + digital). */
 async function fetchMerch(slug: string): Promise<PublicMerchItem[]> {
   try {
-    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/merch`);
+    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/merch${SITE_Q}`);
     if (!res.ok) return [];
     const data = await res.json();
     const rows: any[] = data?.rows || [];
@@ -342,7 +350,7 @@ async function fetchMerch(slug: string): Promise<PublicMerchItem[]> {
  * each tier card show everything a fan at that level unlocks (its own + lower). */
 async function fetchTiers(slug: string): Promise<PublicTier[]> {
   try {
-    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/perks`);
+    const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}/perks${SITE_Q}`);
     if (!res.ok) return [];
     const data = await res.json();
     const byTier: Record<string, Array<{ title?: string; description?: string; category?: string }>> =
@@ -377,7 +385,7 @@ export async function fetchPublishedSlugs(): Promise<string[]> {
     // Static export: this runs at BUILD time. Do NOT use no-store — a dynamic
     // fetch makes the route dynamically-rendered, which output:export silently
     // drops from out/. Default (cached) fetch keeps the route exportable.
-    const res = await fetch(`${TEOS_API}/public/artists`);
+    const res = await fetch(`${TEOS_API}/public/artists${SITE_Q}`);
     if (!res.ok) return [];
     const data = await res.json();
     const rows: Array<{ slug: string }> = data?.rows || data || [];
@@ -395,7 +403,7 @@ export async function fetchArtist(slug: string): Promise<PublicArtist | null> {
   if (!s || RESERVED_SLUGS.has(s)) return null;
   try {
     const res = await fetch(
-      `${TEOS_API}/public/artist/${encodeURIComponent(s)}`,
+      `${TEOS_API}/public/artist/${encodeURIComponent(s)}${SITE_Q}`,
     );
     if (!res.ok) return null;
     const raw: TeosArtistRaw = await res.json();
@@ -409,4 +417,118 @@ export async function fetchArtist(slug: string): Promise<PublicArtist | null> {
   } catch {
     return null;
   }
+}
+
+/* ─── Roster (site completion B1, 2026-12-02) ───
+ * The home page, roster, releases and spotlight all come from TEOS. If TEOS is unreachable at build
+ * time, or answers with no artists, the build uses FALLBACK_ROSTER (never an empty roster) and the
+ * Netlify build still succeeds. */
+export type RosterArtist = {
+  slug: string;
+  name: string;
+  tagline: string;
+  subGenre: string;
+  heroImage: string;
+  brandColor: string;
+  shortBio: string;
+  latestReleaseISO: string;
+};
+export type RosterRelease = PublicRelease & { artistName: string; artistSlug: string };
+export type Roster = { artists: RosterArtist[]; releases: RosterRelease[]; source: "teos" | "fallback"; missing: string[] };
+
+export const FALLBACK_ROSTER: RosterArtist[] = [
+  { slug: "irhay", name: "IRhay", tagline: "Feel every beat. Heal every soul.", subGenre: "Afro-fusion / Afropop",
+    heroImage: "/images/irhay-hero.jpg", brandColor: "#D4844C",
+    shortBio: "Soulful, introspective, emotionally expressive. Music that feels like a safe space.", latestReleaseISO: "" },
+  { slug: "zvheer", name: "ZVheer", tagline: "Afro soul meets the streets.", subGenre: "Afro-fusion / Hip-Hop",
+    heroImage: "/images/zvheer-hero.jpg", brandColor: "#00FFFF",
+    shortBio: "Street roots, global edge. Speaks when it matters, never overexposed.", latestReleaseISO: "" },
+];
+
+/** Profile and releases only (no tiers/merch/events): what the roster pages need. */
+async function fetchArtistCore(slug: string): Promise<PublicArtist | null> {
+  const res = await fetch(`${TEOS_API}/public/artist/${encodeURIComponent(slug)}${SITE_Q}`);
+  if (!res.ok) return null;
+  const raw: TeosArtistRaw = await res.json();
+  return raw && raw.slug ? mapArtist(raw) : null;
+}
+
+function toRosterArtist(a: PublicArtist): RosterArtist {
+  const fallback = FALLBACK_ROSTER.find((f) => f.slug === a.slug);
+  const latest = a.releases.map((r) => r.dateISO).filter(Boolean).sort().pop() || "";
+  return {
+    slug: a.slug, name: a.name, tagline: a.tagline, subGenre: a.subGenre,
+    heroImage: a.heroImage || a.profileImage || fallback?.heroImage || "",
+    brandColor: a.brandColor, shortBio: a.shortBio, latestReleaseISO: latest,
+  };
+}
+
+export async function fetchRoster(): Promise<Roster> {
+  const fallback: Roster = { artists: FALLBACK_ROSTER.map((a) => ({ ...a })), releases: [], source: "fallback", missing: [] };
+  try {
+    const res = await fetch(`${TEOS_API}/public/artists${SITE_Q}`);
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    const slugs = ((data?.rows || []) as Array<{ slug: string }>)
+      .map((r) => String(r.slug || "").toLowerCase().trim())
+      .filter((s) => s && !RESERVED_SLUGS.has(s));
+    if (!slugs.length) return fallback;
+    const artists: RosterArtist[] = [];
+    const releases: RosterRelease[] = [];
+    const missing: string[] = [];
+    for (const s of slugs) {
+      let a: PublicArtist | null = null;
+      try { a = await fetchArtistCore(s); } catch { a = null; }
+      if (!a) {
+        // Final review I3: never drop a listed artist silently. Record it; keep its fallback card if there is one.
+        missing.push(s);
+        const f = FALLBACK_ROSTER.find((x) => x.slug === s);
+        if (f) artists.push({ ...f });
+        continue;
+      }
+      artists.push(toRosterArtist(a));
+      for (const r of a.releases) releases.push({ ...r, artistName: a.name, artistSlug: a.slug });
+    }
+    if (!artists.length || artists.length === missing.length) return { ...fallback, missing };
+    releases.sort((x, y) => (y.dateISO || "").localeCompare(x.dateISO || ""));
+    return { artists, releases, source: "teos", missing };
+  } catch {
+    return fallback;
+  }
+}
+
+/** The artist with the newest release (ties and no dates: roster order). */
+export function spotlight(artists: RosterArtist[]): RosterArtist {
+  return artists.reduce((best, a) => (a.latestReleaseISO > best.latestReleaseISO ? a : best), artists[0]);
+}
+
+/** Full public profile; if TEOS is unreachable, a minimal page from FALLBACK_ROSTER so the build succeeds. */
+export async function fetchArtistOrFallback(slug: string): Promise<PublicArtist | null> {
+  const a = await fetchArtist(slug);
+  if (a) return a;
+  const f = FALLBACK_ROSTER.find((x) => x.slug === String(slug || "").toLowerCase().trim());
+  if (!f) return null;
+  return {
+    name: f.name, slug: f.slug, tagline: f.tagline, genre: "", subGenre: f.subGenre, shortBio: f.shortBio,
+    longBio: f.shortBio, heroImage: f.heroImage, profileImage: "", logoImage: "", brandColor: f.brandColor,
+    brandGradient: `linear-gradient(135deg, #0A0A0A 0%, ${f.brandColor} 100%)`, website: "", socials: {},
+    releases: [], gallery: [], tags: [], tiers: [], merch: [], giveaways: [], events: [],
+  };
+}
+
+/** Final review I3 (2026-12-02): a PRODUCTION build (Netlify CONTEXT=production) fails rather than publish the fallback
+ *  roster or a roster missing an artist TEOS lists, so Netlify keeps serving the last good deploy (spec anti-goal:
+ *  a TEOS outage must not take the site down). Previews and local builds keep going, with a warning. */
+export function assertRosterReleasable(
+  r: { source: string; missing: string[] },
+  env: Record<string, string | undefined> = (typeof process !== "undefined" ? process.env : {}) as Record<string, string | undefined>,
+  warn: (m: string) => void = (m) => console.warn(m),
+): void {
+  const problems: string[] = [];
+  if (r.source === "fallback") problems.push("TEOS was unreachable or listed no artists, so the fallback roster was used");
+  if (r.missing.length) problems.push("TEOS listed artists whose pages could not be fetched: " + r.missing.join(", "));
+  if (!problems.length) return;
+  const msg = "roster gate: " + problems.join("; ");
+  if (env.CONTEXT === "production") throw new Error(msg + ". Production build stopped; the live site stays on its last good deploy.");
+  warn("warning (not a production build): " + msg);
 }

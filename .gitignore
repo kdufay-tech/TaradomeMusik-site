@@ -23,3 +23,6 @@ Website_backup/
 
 # Local commit-message scratch file
 .gitcommitmsg.txt
+
+# Generated at build time by scripts/write-redirects.mjs
+Website/public/_redirects

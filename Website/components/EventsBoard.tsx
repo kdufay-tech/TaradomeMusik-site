@@ -7,6 +7,7 @@ import { requestNewsOptIn } from "../lib/optin";
 import AgeQuestion from "./AgeQuestion";
 import { validateAge, ageFields, guardianNeeded, GUARDIAN_NEEDED_MESSAGE, ageAskedFor, type AgeBand } from "../lib/age";
 import { eventTimeText } from "../lib/eventTime";
+import { isUpcoming } from "../lib/eventTime";
 
 const TEOS_API =
   process.env.NEXT_PUBLIC_TEOS_API ||
@@ -47,7 +48,8 @@ export default function EventsBoard({
         </span>
         <h2 className="section-heading mt-2 mb-8">Live &amp; in the room</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {items.map((e) => (
+          {/* B5 (2026-12-02): once mounted, hide events that have ended since this static page was built. */}
+          {(mounted ? items.filter((e) => isUpcoming(e, Date.now())) : items).map((e) => (
             <EventCard key={e.id} slug={slug} artistName={artistName} brandColor={brandColor} e={e} payEnabled={payEnabled} mounted={mounted} />
           ))}
         </div>

@@ -40,3 +40,12 @@ export function formatEventTimeLocal(iso: unknown): string {
 export function eventTimeText(iso: unknown, mounted: boolean): string {
   return mounted ? formatEventTimeLocal(iso) : formatEventTimeUTC(iso);
 }
+
+/** Site completion B5 (2026-12-02): same rule as TEOS isUpcoming. The end of an event is endsAt, or startsAt when no
+ *  end is set; over once that has passed. An undated event stays listed. */
+export function isUpcoming(e: { startsAt?: string | null; endsAt?: string | null }, now: number): boolean {
+  const end = (e && (e.endsAt || e.startsAt)) || "";
+  if (!end) return true;
+  const t = new Date(end).getTime();
+  return isNaN(t) || t > now;
+}

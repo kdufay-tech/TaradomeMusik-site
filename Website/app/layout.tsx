@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "TáraDomeMusik — African Artistry. Global Legacy.",
@@ -46,6 +47,7 @@ export default function RootLayout({
       <body className="bg-ink-950 text-white font-body antialiased">
         <Nav />
         <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );
