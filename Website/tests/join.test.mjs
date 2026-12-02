@@ -9,13 +9,11 @@ const page = readFileSync(join(ROOT, "app/join/page.tsx"), "utf8");
 
 test("/join carries the real sign-up form (age question and news opt-in), for every artist", () => {
   assert.match(page, /import FanListForm from "@\/components\/FanListForm"/);
-  assert.match(page, /<FanListForm artists=\{ARTISTS\.map/);
+  assert.match(page, /<FanListForm artists=\{artists\.map/);
   assert.match(page, /id="join-free"/);
 });
 
-test("/join: Join Free goes to the form; the paid tiers cannot be pressed", () => {
-  assert.match(page, /href="#join-free"/);
-  assert.match(page, /disabled/);
-  assert.match(page, /aria-disabled="true"/);
-  assert.doesNotMatch(page, /<button className="w-full py-3[^>]*>\s*\{t\.price === "Free"/, "no dead Join Free button");
+test("/join (2026-12-02): no tier cards to press; each artist links to its own membership tab", () => {
+  assert.doesNotMatch(page, /disabled/);
+  assert.match(page, /href=\{`\/artists\/\$\{a\.slug\}\/#membership`\}/);
 });

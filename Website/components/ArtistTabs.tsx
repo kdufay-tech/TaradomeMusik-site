@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Section = { id: string; label: string; content: React.ReactNode };
 
@@ -14,6 +14,11 @@ export default function ArtistTabs({
   brandColor: string;
 }) {
   const [active, setActive] = useState(sections[0]?.id || "");
+  // Open the tab the address names (/artists/<slug>/#membership from /join), after mount.
+  useEffect(() => {
+    const id = window.location.hash.replace(/^#/, "");
+    if (id && sections.some((s) => s.id === id)) setActive(id);
+  }, [sections]);
 
   return (
     <div>

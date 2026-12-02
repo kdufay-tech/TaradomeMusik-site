@@ -9,7 +9,7 @@ export default function AboutPage() {
         <h1 className="section-heading mt-2 mb-6" style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>The Institution.</h1>
         <div className="space-y-6 font-body text-white/45 leading-relaxed">
           <p>TáraDomeMusik was founded in 2021 on a conviction: African artists deserve more than a platform — they deserve a partner who fights for ownership, invests in development, and builds toward generational wealth.</p>
-          <p>We are the music division of TáraDome Entertainment Group, an African-owned institution spanning music, film, fashion, and technology. Rooted in Lagos, distributed globally across Spotify, Apple Music, Boomplay, AudioMack, and OneRPM.</p>
+          <p>We are the music division of TáraDome Entertainment Group, an African-owned institution spanning music, film, fashion, and technology. Rooted in Lagos, distributed worldwide to Spotify, Apple Music, Boomplay, Audiomack and every major platform.</p>
           <p>Based at {SITE.address} — our mission is to build lasting, profitable careers for our artists through transparent, data-informed, and creatively empowering partnership.</p>
 
           <h2 className="font-display text-2xl font-bold text-white mt-12 mb-4">Our Principles</h2>

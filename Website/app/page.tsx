@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ARTISTS, RELEASES, ECOSYSTEM, SITE } from "@/lib/data";
+import { ECOSYSTEM, SITE } from "@/lib/data";
+import { fetchRoster, spotlight, type RosterArtist, type RosterRelease } from "@/lib/teos";
 import ReleasePlayer from "@/components/ReleasePlayer";
 import FanListForm from "@/components/FanListForm";
 
 /* ════════════════════════════════════════════════════════════
    HERO
    ════════════════════════════════════════════════════════════ */
-function Hero() {
+function Hero({ ticker }: { ticker: string[] }) {
   return (
     <section className="relative min-h-screen flex flex-col justify-center items-center text-center overflow-hidden px-6 pt-28 pb-20"
       style={{
@@ -61,10 +62,7 @@ function Hero() {
         <div className="flex gap-12 animate-ticker whitespace-nowrap text-white/20 text-xs font-body tracking-[0.1em] uppercase font-medium">
           {Array(4).fill(null).map((_, i) => (
             <span key={i} className="flex gap-12">
-              <span>✦ Easy On Me — IRhay</span>
-              <span>✦ Pandora — IRhay</span>
-              <span>✦ Wings — IRhay</span>
-              <span>✦ Surface — IRhay</span>
+              {ticker.map((t) => <span key={t}>✦ {t}</span>)}
             </span>
           ))}
         </div>
@@ -76,10 +74,10 @@ function Hero() {
 /* ════════════════════════════════════════════════════════════
    ARTIST CARDS
    ════════════════════════════════════════════════════════════ */
-function ArtistCard({ artist, index }: { artist: typeof ARTISTS[number]; index: number }) {
+function ArtistCard({ artist, index }: { artist: RosterArtist; index: number }) {
   return (
     <Link
-      href={`/artists/${artist.slug}`}
+      href={`/artists/${artist.slug}/`}
       className="group block no-underline"
       style={{ animationDelay: `${index * 0.2}s` }}
     >
@@ -90,13 +88,12 @@ function ArtistCard({ artist, index }: { artist: typeof ARTISTS[number]; index: 
         }}
       >
         {/* Photo */}
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={artist.heroImage}
           alt={artist.name}
-          fill
-          className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, 50vw"
-          priority={index === 0}
+          loading={index === 0 ? "eager" : "lazy"}
+          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
         />
 
         {/* Gradient overlay */}
@@ -110,15 +107,12 @@ function ArtistCard({ artist, index }: { artist: typeof ARTISTS[number]; index: 
               style={{ background: artist.brandColor }}
             />
             <span className="text-white/50 text-[11px] font-body tracking-[0.1em] uppercase">
-              {artist.origin}
+              {artist.subGenre}
             </span>
           </div>
           <h3 className="font-display text-[28px] font-bold text-white mb-1">
             {artist.name}
           </h3>
-          <p className="font-body text-[13px] text-white/45">
-            {artist.subGenre}
-          </p>
           <p
             className="font-body text-[13px] mt-1 italic"
             style={{ color: artist.brandColor }}
@@ -131,7 +125,7 @@ function ArtistCard({ artist, index }: { artist: typeof ARTISTS[number]; index: 
   );
 }
 
-function ArtistsSection() {
+function ArtistsSection({ artists }: { artists: RosterArtist[] }) {
   return (
     <section className="bg-ink-950 py-24 px-6">
       <div className="max-w-6xl mx-auto">
@@ -146,7 +140,7 @@ function ArtistsSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {ARTISTS.map((a, i) => (
+          {artists.slice(0, 4).map((a, i) => (
             <ArtistCard key={a.slug} artist={a} index={i} />
           ))}
         </div>
@@ -156,9 +150,9 @@ function ArtistsSection() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   RELEASES
+   Latest releases
    ════════════════════════════════════════════════════════════ */
-function ReleaseCard({ release, index }: { release: typeof RELEASES[number]; index: number }) {
+function ReleaseCard({ release, index }: { release: RosterRelease; index: number }) {
   return (
     <div style={{ animationDelay: `${index * 0.15}s` }}>
       <ReleasePlayer
@@ -171,13 +165,13 @@ function ReleaseCard({ release, index }: { release: typeof RELEASES[number]; ind
         spotifyId={release.spotifyId}
         spotifyType={release.spotifyType}
         presave={release.presave}
-        dsps={release.dsps as Record<string, string>}
+        dsps={release.dsps}
       />
     </div>
   );
 }
 
-function ReleasesSection() {
+function ReleasesSection({ releases }: { releases: RosterRelease[] }) {
   return (
     <section className="bg-ink-900 py-24 px-6 border-t border-white/[0.04]">
       <div className="max-w-6xl mx-auto">
@@ -190,8 +184,8 @@ function ReleasesSection() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {RELEASES.map((r, i) => (
-            <ReleaseCard key={r.title} release={r} index={i} />
+          {releases.slice(0, 8).map((r, i) => (
+            <ReleaseCard key={r.artistSlug + r.title} release={r} index={i} />
           ))}
         </div>
       </div>
@@ -209,7 +203,7 @@ const PILLARS = [
   { label: "Operational Excellence", desc: "Repeatable systems that scale with the roster.", icon: "❖" },
 ];
 
-function InstitutionSection() {
+function InstitutionSection({ artistCount, releaseCount }: { artistCount: number; releaseCount: number }) {
   return (
     <section className="bg-ink-950 py-24 px-6 border-t border-white/[0.04]">
       <div className="max-w-6xl mx-auto">
@@ -241,8 +235,8 @@ function InstitutionSection() {
         <div className="flex justify-center gap-16 mt-16 flex-wrap">
           {[
             { val: "2021", label: "Founded" },
-            { val: "2", label: "Artists on Roster" },
-            { val: "4", label: "Releases Out Now" },
+            { val: String(artistCount), label: "Artists on Roster" },
+            { val: String(releaseCount), label: "Releases Out Now" },
             { val: "Lagos", label: "Headquarters" },
           ].map((s) => (
             <div key={s.label} className="text-center">
@@ -263,25 +257,19 @@ function InstitutionSection() {
 /* ════════════════════════════════════════════════════════════
    SPOTLIGHT (Artist of the Month)
    ════════════════════════════════════════════════════════════ */
-function SpotlightSection() {
-  const featured = ARTISTS[0]; // IRhay
+function SpotlightSection({ featured }: { featured: RosterArtist }) {
   return (
     <section className="bg-ink-900 py-24 px-6 border-t border-white/[0.04]">
       <div className="max-w-6xl mx-auto">
         <span className="section-label text-ember-400">
-          Artist of the Month · April 2026
+          Spotlight · {featured.name}
         </span>
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           {/* Photo */}
           <div className="relative aspect-[4/5] rounded-2xl overflow-hidden">
-            <Image
-              src={featured.heroImage}
-              alt={featured.name}
-              fill
-              className="object-cover object-top"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={featured.heroImage} alt={featured.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink-900/80 to-transparent" />
             <div className="absolute top-4 left-4 brand-pill text-[10px]">
               ✦ Featured Artist
@@ -294,18 +282,16 @@ function SpotlightSection() {
               {featured.name}
             </h3>
             <p className="font-body text-sm text-white/40 mb-6">
-              {featured.genre} · {featured.origin}
+              {featured.subGenre}
             </p>
             <blockquote
               className="font-display italic text-xl text-white/70 border-l-2 pl-4 mb-6"
               style={{ borderColor: featured.brandColor }}
             >
-              &ldquo;Music that feels like a safe space.&rdquo;
+              &ldquo;{featured.tagline}&rdquo;
             </blockquote>
             <p className="font-body text-sm text-white/40 leading-relaxed mb-8">
-              This month we spotlight IRhay&apos;s evolving sound — soulful Afro-fusion
-              rooted in emotional honesty and upliftment. Fans get early snippets,
-              behind-the-scenes footage, and exclusive drops through the CRM.
+              {featured.shortBio}
             </p>
             <div className="flex gap-3 flex-wrap">
               <Link
@@ -315,7 +301,7 @@ function SpotlightSection() {
                 Join the fan list
               </Link>
               <Link
-                href={`/artists/${featured.slug}`}
+                href={`/artists/${featured.slug}/`}
                 className="border border-white/15 text-white px-6 py-3 rounded-lg text-sm font-semibold font-body no-underline hover:border-white/30 transition-colors"
               >
                 Full Profile →
@@ -331,7 +317,7 @@ function SpotlightSection() {
 /* ════════════════════════════════════════════════════════════
    FAN CTA
    ════════════════════════════════════════════════════════════ */
-function FanCTASection() {
+function FanCTASection({ artists }: { artists: RosterArtist[] }) {
   return (
     <section className="bg-ink-950 py-20 px-6 border-t border-white/[0.04]">
       <div className="max-w-2xl mx-auto text-center">
@@ -342,7 +328,7 @@ function FanCTASection() {
           Early drops, behind-the-scenes and VIP access, by email. Pick an artist.
         </p>
         {/* Was a POST to a CRM route this static site does not have (404). TEOS privacy phase 1. */}
-        <FanListForm artists={ARTISTS.map((a) => ({ slug: a.slug, name: a.name }))} form="fan-list" button="Join Free" />
+        <FanListForm artists={artists.map((a) => ({ slug: a.slug, name: a.name }))} form="fan-list" button="Join Free" />
       </div>
     </section>
   );
@@ -398,134 +384,21 @@ function EcosystemBar() {
 }
 
 /* ════════════════════════════════════════════════════════════
-   FOOTER
-   ════════════════════════════════════════════════════════════ */
-function Footer() {
-  return (
-    <footer className="bg-ink-950 pt-16 pb-8 px-6 border-t border-white/[0.04] font-body">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-        {/* Brand */}
-        <div>
-          <div className="mb-4">
-            <span className="font-display text-[22px] font-bold text-white">
-              TáraDome
-            </span>
-            <span className="text-[10px] font-bold text-ember-400 tracking-[0.2em] uppercase ml-1.5">
-              MUSIK
-            </span>
-          </div>
-          <p className="text-[13px] text-white/30 leading-relaxed max-w-[240px]">
-            An African-owned music institution — building legacy, one release at a time.
-          </p>
-          {/* Social icons row */}
-          <div className="flex gap-3 mt-4">
-            {[
-              { label: "IG", url: "https://www.instagram.com/taradomemusik_/" },
-              { label: "YT", url: "https://www.youtube.com/@irhayofficial" },
-              { label: "X", url: "https://x.com/irhayofficial" },
-              { label: "SP", url: "https://open.spotify.com/artist/6xS2lgAe7MInvSPrs97rGP" },
-              { label: "AM", url: "https://audiomack.com/irhayofficial" },
-            ].map((s) => (
-              <a
-                key={s.label}
-                href={s.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[10px] text-white/30 border border-white/[0.08] rounded-md px-2 py-1 no-underline hover:text-white/60 hover:border-white/20 transition-colors font-semibold tracking-wide"
-              >
-                {s.label}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Music */}
-        <div>
-          <h5 className="text-[11px] text-white/50 tracking-[0.12em] uppercase font-semibold mb-4">
-            Music
-          </h5>
-          {[
-            { label: "New Releases", href: "/releases" },
-            { label: "Artists", href: "/artists" },
-            { label: "Spotlight", href: "/spotlight" },
-            { label: "Sync Licensing", href: "/contact" },
-            { label: "Submit Music", href: "/studio" },
-          ].map((l) => (
-            <Link key={l.label} href={l.href} className="block text-[13px] text-white/30 no-underline mb-2.5 hover:text-white/60 transition-colors">
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        {/* Company */}
-        <div>
-          <h5 className="text-[11px] text-white/50 tracking-[0.12em] uppercase font-semibold mb-4">
-            Company
-          </h5>
-          {[
-            { label: "About Us", href: "/about" },
-            { label: "Contact", href: "/contact" },
-            { label: "Studio", href: "/studio" },
-            { label: "Privacy Policy", href: "/privacy" },
-          ].map((l) => (
-            <Link key={l.label} href={l.href} className="block text-[13px] text-white/30 no-underline mb-2.5 hover:text-white/60 transition-colors">
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h5 className="text-[11px] text-white/50 tracking-[0.12em] uppercase font-semibold mb-4">
-            Contact
-          </h5>
-          <a href={`mailto:${SITE.email.general}`} className="block text-[13px] text-white/30 no-underline mb-2.5 hover:text-white/60 transition-colors">
-            {SITE.email.general}
-          </a>
-          <a href={`mailto:${SITE.email.booking}`} className="block text-[13px] text-white/30 no-underline mb-2.5 hover:text-white/60 transition-colors">
-            {SITE.email.booking}
-          </a>
-          <a href={`tel:${SITE.phone.lagos}`} className="block text-[13px] text-white/30 no-underline mb-2.5 hover:text-white/60 transition-colors">
-            Lagos: +234 916 012 3499
-          </a>
-          <a href={`tel:${SITE.phone.usa}`} className="block text-[13px] text-white/30 no-underline mb-1 hover:text-white/60 transition-colors">
-            USA: +1 678 379 8706
-          </a>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="border-t border-white/[0.04] pt-6 flex justify-between items-center flex-wrap gap-4 max-w-6xl mx-auto">
-        <span className="text-xs text-white/20">
-          © 2026 TáraDome Entertainment Group. All rights reserved.
-        </span>
-        <div className="flex gap-4">
-          <Link href="/privacy" className="text-xs text-white/20 no-underline hover:text-white/40 transition-colors">
-            Privacy Policy
-          </Link>
-          <Link href="/privacy" className="text-xs text-white/20 no-underline hover:text-white/40 transition-colors">
-            Terms of Use
-          </Link>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-/* ════════════════════════════════════════════════════════════
    PAGE
    ════════════════════════════════════════════════════════════ */
-export default function HomePage() {
+export default async function HomePage() {
+  // Site completion B3 (2026-12-02): everything below comes from TEOS (fallback roster if TEOS is unreachable).
+  const { artists, releases } = await fetchRoster();
+  const ticker = releases.slice(0, 4).map((r) => r.title + " — " + r.artistName);
   return (
     <>
-      <Hero />
-      <ArtistsSection />
-      <ReleasesSection />
-      <InstitutionSection />
-      <SpotlightSection />
-      <FanCTASection />
+      <Hero ticker={ticker.length ? ticker : artists.map((a) => a.name)} />
+      <ArtistsSection artists={artists} />
+      {releases.length ? <ReleasesSection releases={releases} /> : null}
+      <InstitutionSection artistCount={artists.length} releaseCount={releases.length} />
+      <SpotlightSection featured={spotlight(artists)} />
+      <FanCTASection artists={artists} />
       <EcosystemBar />
-      <Footer />
     </>
   );
 }
