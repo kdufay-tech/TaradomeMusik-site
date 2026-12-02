@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { label: "Studio", href: "/studio" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
+  { label: "Artist Login", href: "/artist-login/" },
 ];
 
 export default function Nav() {
@@ -52,7 +53,7 @@ export default function Nav() {
           rel="noreferrer"
           className="nav-link no-underline text-jade-400/70 hover:text-jade-400"
         >
-          TáraDome ↗
+          TáraTech ↗
         </a>
         <Link
           href="/join"
