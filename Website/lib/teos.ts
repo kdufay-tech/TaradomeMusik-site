@@ -108,6 +108,7 @@ export type PublicEvent = {
   description: string;
   eventType: string;
   startsAt: string;
+  endsAt: string;
   location: string;
   isVirtual: boolean;
   minTier: string;
@@ -284,6 +285,7 @@ async function fetchEvents(slug: string): Promise<PublicEvent[]> {
         description: String(r.description || ""),
         eventType: String(r.event_type || "event"),
         startsAt: r.starts_at || "",
+        endsAt: r.ends_at || "",
         location: String(r.location || ""),
         isVirtual: r.is_virtual !== false,
         minTier: String(r.min_tier || "free"),
