@@ -434,7 +434,7 @@ export type RosterArtist = {
   latestReleaseISO: string;
 };
 export type RosterRelease = PublicRelease & { artistName: string; artistSlug: string };
-export type Roster = { artists: RosterArtist[]; releases: RosterRelease[]; source: "teos" | "fallback" };
+export type Roster = { artists: RosterArtist[]; releases: RosterRelease[]; source: "teos" | "fallback"; missing: string[] };
 
 export const FALLBACK_ROSTER: RosterArtist[] = [
   { slug: "irhay", name: "IRhay", tagline: "Feel every beat. Heal every soul.", subGenre: "Afro-fusion / Afropop",
@@ -464,7 +464,7 @@ function toRosterArtist(a: PublicArtist): RosterArtist {
 }
 
 export async function fetchRoster(): Promise<Roster> {
-  const fallback: Roster = { artists: FALLBACK_ROSTER.map((a) => ({ ...a })), releases: [], source: "fallback" };
+  const fallback: Roster = { artists: FALLBACK_ROSTER.map((a) => ({ ...a })), releases: [], source: "fallback", missing: [] };
   try {
     const res = await fetch(`${TEOS_API}/public/artists${SITE_Q}`);
     if (!res.ok) return fallback;
@@ -475,15 +475,23 @@ export async function fetchRoster(): Promise<Roster> {
     if (!slugs.length) return fallback;
     const artists: RosterArtist[] = [];
     const releases: RosterRelease[] = [];
+    const missing: string[] = [];
     for (const s of slugs) {
-      const a = await fetchArtistCore(s);
-      if (!a) continue;
+      let a: PublicArtist | null = null;
+      try { a = await fetchArtistCore(s); } catch { a = null; }
+      if (!a) {
+        // Final review I3: never drop a listed artist silently. Record it; keep its fallback card if there is one.
+        missing.push(s);
+        const f = FALLBACK_ROSTER.find((x) => x.slug === s);
+        if (f) artists.push({ ...f });
+        continue;
+      }
       artists.push(toRosterArtist(a));
       for (const r of a.releases) releases.push({ ...r, artistName: a.name, artistSlug: a.slug });
     }
-    if (!artists.length) return fallback;
+    if (!artists.length || artists.length === missing.length) return { ...fallback, missing };
     releases.sort((x, y) => (y.dateISO || "").localeCompare(x.dateISO || ""));
-    return { artists, releases, source: "teos" };
+    return { artists, releases, source: "teos", missing };
   } catch {
     return fallback;
   }
@@ -506,4 +514,21 @@ export async function fetchArtistOrFallback(slug: string): Promise<PublicArtist 
     brandGradient: `linear-gradient(135deg, #0A0A0A 0%, ${f.brandColor} 100%)`, website: "", socials: {},
     releases: [], gallery: [], tags: [], tiers: [], merch: [], giveaways: [], events: [],
   };
+}
+
+/** Final review I3 (2026-12-02): a PRODUCTION build (Netlify CONTEXT=production) fails rather than publish the fallback
+ *  roster or a roster missing an artist TEOS lists, so Netlify keeps serving the last good deploy (spec anti-goal:
+ *  a TEOS outage must not take the site down). Previews and local builds keep going, with a warning. */
+export function assertRosterReleasable(
+  r: { source: string; missing: string[] },
+  env: Record<string, string | undefined> = (typeof process !== "undefined" ? process.env : {}) as Record<string, string | undefined>,
+  warn: (m: string) => void = (m) => console.warn(m),
+): void {
+  const problems: string[] = [];
+  if (r.source === "fallback") problems.push("TEOS was unreachable or listed no artists, so the fallback roster was used");
+  if (r.missing.length) problems.push("TEOS listed artists whose pages could not be fetched: " + r.missing.join(", "));
+  if (!problems.length) return;
+  const msg = "roster gate: " + problems.join("; ");
+  if (env.CONTEXT === "production") throw new Error(msg + ". Production build stopped; the live site stays on its last good deploy.");
+  warn("warning (not a production build): " + msg);
 }

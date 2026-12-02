@@ -61,3 +61,33 @@ test("an artist page still builds from the fallback when TEOS is down", async ()
   assert.equal(a.releases.length, 0);
   assert.equal(await fetchArtistOrFallback("nobody"), null);
 });
+
+// Final review I3 (2026-12-02): a production build must never silently drop an artist or ship the fallback roster
+// (Netlify then keeps the last good deploy); preview and local builds keep the fallback, with a warning.
+import { assertRosterReleasable } from "../lib/teos.ts";
+test("one artist failing is reported, not silently dropped", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    const res = (b, status = 200) => ({ ok: status < 400, status, json: async () => b });
+    if (u.includes("/public/artists")) return res({ rows: [{ slug: "irhay" }, { slug: "zvheer" }] });
+    if (u.includes("/public/artist/irhay?")) return res(profile("irhay", "IRhay", []));
+    return res({}, 503);
+  };
+  try {
+    const r = await fetchRoster();
+    assert.deepEqual(r.missing, ["zvheer"]);
+    assert.ok(r.artists.some((a) => a.slug === "zvheer"), "kept from the fallback roster");
+  } finally { globalThis.fetch = realFetch; }
+});
+test("production refuses a fallback or partial roster; other contexts only warn", () => {
+  const ok = { source: "teos", missing: [] };
+  const warnings = [];
+  const warn = (m) => warnings.push(m);
+  assert.doesNotThrow(() => assertRosterReleasable(ok, { CONTEXT: "production" }, warn));
+  assert.throws(() => assertRosterReleasable({ source: "fallback", missing: [] }, { CONTEXT: "production" }, warn), /fallback/);
+  assert.throws(() => assertRosterReleasable({ source: "teos", missing: ["zvheer"] }, { CONTEXT: "production" }, warn), /zvheer/);
+  assert.doesNotThrow(() => assertRosterReleasable({ source: "fallback", missing: [] }, { CONTEXT: "deploy-preview" }, warn));
+  assert.doesNotThrow(() => assertRosterReleasable({ source: "fallback", missing: [] }, {}, warn));
+  assert.equal(warnings.length, 2);
+});

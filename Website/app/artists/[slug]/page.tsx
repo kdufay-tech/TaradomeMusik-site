@@ -10,7 +10,7 @@ import MerchStore from "../../../components/MerchStore";
 import GiveawaysBoard from "../../../components/GiveawaysBoard";
 import EventsBoard from "../../../components/EventsBoard";
 import CommunityChat from "../../../components/CommunityChat";
-import { fetchArtistOrFallback, fetchRoster } from "../../../lib/teos";
+import { assertRosterReleasable, fetchArtistOrFallback, fetchRoster } from "../../../lib/teos";
 
 const SITE = "https://taradomemusik.com";
 
@@ -56,6 +56,7 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   // TEOS roster for this site; the fallback roster when TEOS is unreachable, so the build never has no pages.
   const roster = await fetchRoster();
+  assertRosterReleasable(roster); // production: fail rather than ship a fallback or partial roster (final review I3)
   return roster.artists.map((a) => ({ slug: a.slug }));
 }
 
