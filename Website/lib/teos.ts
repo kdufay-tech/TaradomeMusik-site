@@ -214,13 +214,31 @@ function linksToDsps(links: TeosRelease["links"]): {
   return { dsps, presave };
 }
 
+/* Which Spotify embed a release needs. TEOS labels releases "single" yet stores the album id, so the
+ * Spotify link decides (open.spotify.com/album/<id> or /track/<id>), preferring the link whose id is the
+ * release's spotify_id; with no Spotify link, an album/EP type means album, anything else track. */
+export function spotifyEmbedType(r: Pick<TeosRelease, "asset_type" | "spotify_id" | "links">): "track" | "album" {
+  const urls: string[] = Array.isArray(r.links)
+    ? r.links.map((l) => (l && l.url) || "")
+    : r.links && typeof r.links === "object"
+      ? Object.values(r.links).map((v) => v || "")
+      : [];
+  const kinds: { kind: "track" | "album"; id: string }[] = [];
+  for (const u of urls) {
+    const m = /^https?:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(album|track)\/([A-Za-z0-9]+)/i.exec(u);
+    if (m) kinds.push({ kind: m[1].toLowerCase() as "track" | "album", id: m[2] });
+  }
+  const match = kinds.find((k) => r.spotify_id && k.id === r.spotify_id) || kinds[0];
+  if (match) return match.kind;
+  return /album|ep/i.test((r.asset_type || "").trim()) ? "album" : "track";
+}
+
 function mapArtist(raw: TeosArtistRaw): PublicArtist {
   const brand = raw.primary_color || FALLBACK_COLOR;
   const secondary = raw.secondary_color || "#0A0A0A";
   const releases: PublicRelease[] = (raw.releases || []).map((r) => {
     const { date, dateISO } = fmtDate(r.release_date);
     const type = (r.asset_type || "Single").trim();
-    const isAlbum = /album|ep/i.test(type);
     const { dsps, presave } = linksToDsps(r.links);
     return {
       title: r.title,
@@ -230,7 +248,7 @@ function mapArtist(raw: TeosArtistRaw): PublicArtist {
       coverImage: r.image_url || "",
       brandColor: brand,
       spotifyId: r.spotify_id || "",
-      spotifyType: isAlbum ? "album" : "track",
+      spotifyType: spotifyEmbedType(r),
       presave,
       dsps,
     };
