@@ -29,6 +29,7 @@ export const RESERVED_SLUGS = new Set([
   "terms",
   "films",
   "api",
+  "artist-login", // site completion: the artist sign-in doorway
 ]);
 
 /* ─── Raw shapes returned by the TEOS public API ─── */

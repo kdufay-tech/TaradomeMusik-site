@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/write-redirects.mjs",
     "build": "next build",
     "postbuild": "node build-output-scan.mjs out",
     "start": "next start",

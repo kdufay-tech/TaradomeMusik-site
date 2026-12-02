@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ReleasePlayer from "../../components/ReleasePlayer";
-import JoinCommunity from "../../components/JoinCommunity";
-import UnlockContent from "../../components/UnlockContent";
-import MembershipTiers from "../../components/MembershipTiers";
-import ArtistTabs from "../../components/ArtistTabs";
-import MerchStore from "../../components/MerchStore";
-import GiveawaysBoard from "../../components/GiveawaysBoard";
-import EventsBoard from "../../components/EventsBoard";
-import CommunityChat from "../../components/CommunityChat";
-import { fetchArtist, fetchPublishedSlugs } from "../../lib/teos";
+import ReleasePlayer from "../../../components/ReleasePlayer";
+import JoinCommunity from "../../../components/JoinCommunity";
+import UnlockContent from "../../../components/UnlockContent";
+import MembershipTiers from "../../../components/MembershipTiers";
+import ArtistTabs from "../../../components/ArtistTabs";
+import MerchStore from "../../../components/MerchStore";
+import GiveawaysBoard from "../../../components/GiveawaysBoard";
+import EventsBoard from "../../../components/EventsBoard";
+import CommunityChat from "../../../components/CommunityChat";
+import { fetchArtistOrFallback, fetchRoster } from "../../../lib/teos";
 
 const SITE = "https://taradomemusik.com";
 
@@ -54,19 +54,20 @@ const LISTEN_ORDER = [
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const slugs = await fetchPublishedSlugs();
-  return slugs.map((artist) => ({ artist }));
+  // TEOS roster for this site; the fallback roster when TEOS is unreachable, so the build never has no pages.
+  const roster = await fetchRoster();
+  return roster.artists.map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: { artist: string };
+  params: { slug: string };
 }): Promise<Metadata> {
-  const a = await fetchArtist(params.artist);
+  const a = await fetchArtistOrFallback(params.slug);
   if (!a) return { title: "Artist — TáraDomeMusik" };
 
-  const url = `${SITE}/${a.slug}`;
+  const url = `${SITE}/artists/${a.slug}/`;
   const title = `${a.name} — TáraDomeMusik`;
   const description = a.shortBio || a.tagline || `${a.name} on TáraDomeMusik.`;
   const image = a.heroImage || a.profileImage || undefined;
@@ -95,9 +96,9 @@ export async function generateMetadata({
 export default async function ArtistPage({
   params,
 }: {
-  params: { artist: string };
+  params: { slug: string };
 }) {
-  const a = await fetchArtist(params.artist);
+  const a = await fetchArtistOrFallback(params.slug);
   if (!a) notFound();
 
   // Primary "Listen" target for the hero CTA: first available streaming DSP.
@@ -113,7 +114,7 @@ export default async function ArtistPage({
     "@context": "https://schema.org",
     "@type": "MusicGroup",
     name: a.name,
-    url: `${SITE}/${a.slug}`,
+    url: `${SITE}/artists/${a.slug}/`,
     genre: a.genre || undefined,
     description: a.shortBio || a.tagline || undefined,
     image: a.heroImage || a.profileImage || undefined,
@@ -331,6 +332,10 @@ export default async function ArtistPage({
                 {listenLabel}
               </a>
             ) : null}
+            <p className="font-body text-xs text-white/40 mt-4">
+              Are you {a.name}?{" "}
+              <a href="/artist-login/" className="underline hover:text-white/70">Sign in</a>
+            </p>
           </div>
         </div>
       </section>
